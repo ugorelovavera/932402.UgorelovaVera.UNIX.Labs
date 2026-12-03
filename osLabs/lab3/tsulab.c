@@ -25,7 +25,7 @@ static ssize_t procfile_read(struct file *file, char __user *buffer,
 
     tm_target.tm_year = 2026 - 1900;
     tm_target.tm_mon  = 12 - 1;
-    tm_target.tm_mday = 2;
+    tm_target.tm_mday = 29;
     target = mktime64(tm_target.tm_year + 1900,
                       tm_target.tm_mon + 1,
                       tm_target.tm_mday, 0, 0, 0);
