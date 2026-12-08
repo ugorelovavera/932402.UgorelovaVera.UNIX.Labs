@@ -16,14 +16,13 @@ struct lab_work {
     unsigned int id;
     unsigned int stages;
     unsigned int completed;
-    bool cancelled;
 };
 
 static struct workqueue_struct *queue;
 static struct proc_dir_entry *proc_file;
 static LIST_HEAD(work_list);
 static DEFINE_MUTEX(work_list_mutex);
-static atomic_t next_id = ATOMIC_INIT(1);
+static unsigned int next_id = 1;
 
 static void lab_work_handler(struct work_struct *work)
 {
@@ -34,12 +33,6 @@ static void lab_work_handler(struct work_struct *work)
             item->id, item->stages);
 
     for (stage = 0; stage < item->stages; ++stage) {
-        if (READ_ONCE(item->cancelled)) {
-            pr_info("tsulab: work %u cancelled at stage %u/%u\n",
-                    item->id, stage, item->stages);
-            return;
-        }
-
         pr_info("tsulab: work %u: stage %u/%u\n",
                 item->id, stage + 1, item->stages);
         msleep(1000);
@@ -60,10 +53,9 @@ static void start_work(unsigned int stages)
         return;
     }
 
-    item->id = atomic_inc_return(&next_id) - 1;
+    item->id = next_id++;
     item->stages = stages;
     item->completed = 0;
-    item->cancelled = false;
     INIT_WORK(&item->work, lab_work_handler);
 
     mutex_lock(&work_list_mutex);
@@ -91,11 +83,11 @@ static ssize_t procfile_read(struct file *file, char __user *buffer,
     mutex_lock(&work_list_mutex);
     list_for_each_entry(item, &work_list, node) {
         len += scnprintf(kbuf + len, 4096 - len,
-                         "id=%u stages=%u completed=%u cancelled=%d\n",
-                         item->id, item->stages, item->completed,
-                         item->cancelled);
+                         "id=%u stages=%u completed=%u\n",
+                         item->id, item->stages, item->completed);
     }
-    mutex_unlock(&work_list_mutex);   
+    mutex_unlock(&work_list_mutex);
+
     if (len > buffer_length)
         len = buffer_length;
 
@@ -143,7 +135,7 @@ static int __init tsulab_init(void)
 static void __exit tsulab_exit(void)
 {
     struct lab_work *item, *tmp;
-    unsigned int done = 0, cancelled = 0;
+    unsigned int done = 0;
 
     proc_remove(proc_file);
 
@@ -152,19 +144,15 @@ static void __exit tsulab_exit(void)
 
     mutex_lock(&work_list_mutex);
     list_for_each_entry_safe(item, tmp, &work_list, node) {
-        if (item->cancelled)
-            cancelled++;
-        else
-            done++;
-        pr_info("tsulab: work %u %s, completed=%u/%u\n",
-                item->id, item->cancelled ? "cancelled" : "done",
-                item->completed, item->stages);
+        done++;
+        pr_info("tsulab: work %u done, completed=%u/%u\n",
+                item->id, item->completed, item->stages);
         list_del(&item->node);
         kfree(item);
     }
     mutex_unlock(&work_list_mutex);
 
-    pr_info("tsulab: exit: %u done, %u cancelled\n", done, cancelled);
+    pr_info("tsulab: exit: %u done\n", done);
     pr_info("tsulab: Tomsk State University forever!\n");
 }
 
