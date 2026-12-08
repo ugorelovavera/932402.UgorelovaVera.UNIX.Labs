@@ -29,10 +29,3 @@ rmmod $MOD || bad "rmmod"
 
 echo "PASS=$P FAIL=$F"
 [ $F -eq 0 ]
-
-sudo insmod tsulab.ko
-cat /proc/tsulab          # вижу: работы идут, completed растёт
-sleep 2
-cat /proc/tsulab
-
-dmesg | tail -20
