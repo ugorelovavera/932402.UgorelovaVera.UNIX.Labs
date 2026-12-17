@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Docker
+*.tar
+*.tar.gz
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
+
+# IDE / редакторы
+.idea/
+.vscode/
+*.swp
+*~
+
+# ОС
+.DS_Store
+Thumbs.db
