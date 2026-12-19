@@ -89,7 +89,6 @@ err_unregister:
 
 static void __exit zero_blk_exit(void)
 {
-    /* Лекция 7: сначала остановить новые обращения, затем освободить ресурсы */
     del_gendisk(disk);
     put_disk(disk);
     blk_mq_free_tag_set(&tag_set);
