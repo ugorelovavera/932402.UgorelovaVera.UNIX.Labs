@@ -10,7 +10,7 @@ def handle_sigterm(signo, frame):
 
 signal.signal(signal.SIGTERM, handle_sigterm)
 
-print("processor started", flush=True)
+print("work started", flush=True)
 while running:
     item = r.blpop("jobs", timeout=1)  
     if item is None:
