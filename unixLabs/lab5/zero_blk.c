@@ -4,18 +4,12 @@
 #include <linux/highmem.h>
 
 #define DEV_NAME  "zero_blk"
-#define DEV_SIZE  (1024 * 1024 * 1024)   /* 1 GiB */
+#define DEV_SIZE  (1024 * 1024 * 1024)  
 
 static int major;
 static struct blk_mq_tag_set tag_set;
 static struct gendisk *disk;
 
-/*
- * Обработчик очереди blk-mq.
- * Лекция 7: блочное устройство — это интерфейс запросов, а не хранилище.
- * Лекция 6: устройство обслуживает только чтение, заполняя буфер нулями.
- * Синхронный режим: запрос завершается здесь же, в контексте вызова.
- */
 static blk_status_t zero_queue_rq(struct blk_mq_hw_ctx *hctx,
                                   const struct blk_mq_queue_data *bd)
 {
@@ -32,7 +26,6 @@ static blk_status_t zero_queue_rq(struct blk_mq_hw_ctx *hctx,
             kunmap_local(buf);
         }
     }
-    /* Запись игнорируется: устройство только для чтения */
 
     blk_mq_end_request(rq, BLK_STS_OK);
     return BLK_STS_OK;
